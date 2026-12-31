@@ -29,6 +29,9 @@ const stamp = (rel) => {
 const CSS = stamp('assets/style.css');
 const OG = new URL(stamp('assets/og.png'), texts.meta.siteUrl).href;
 const JS = stamp('assets/app.js');
+const PDF = stamp('assets/kal-vachomer.pdf');
+/* נוצר פעם אחת ומצביע על siteUrl. אם הכתובת משתנה - ליצור מחדש (README). */
+const QR = readFileSync(resolve(ROOT, 'assets/qr.svg'), 'utf8').trim();
 const SISTER_JS = stamp('assets/sister.js');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -228,6 +231,10 @@ function topbar({ base = '', here }) {
 /* ══ עמוד "להתפלל" ═════════════════════════════════════════════ */
 function renderPray() {
   const t = texts;
+  /* קישור רגיל: עד שלוחצים אין שום פנייה לוואטסאפ, ושם החולה אינו נכנס אליו.
+     הכתובת קודמת לשורת השם, כדי שהסמן יעמוד בסוף ההודעה. */
+  const [ask, what, name] = t.ask.message.split('\n');
+  const waLink = `https://wa.me/?text=${encodeURIComponent([ask, what, t.meta.siteUrl, '', name].join('\n'))}`;
 
   const passages = join(t.passages, (p) => `
       <article class="passage" id="p-${esc(p.id)}">
@@ -255,12 +262,14 @@ ${topbar({ here: 'pray' })}
   <div class="wrap">
 
     <section class="hero">
+      <div class="print-qr" aria-hidden="true">${QR}<span>${esc(t.ask.scan)}</span></div>
       <p class="hero__kicker">${esc(t.meta.source)}</p>
       <h1>${esc(t.meta.title)}</h1>
       <p class="hero__sub">${esc(t.meta.subtitle)}</p>
       <div class="hero__rule"></div>
       <div class="lede">
 ${join(t.intro.lines, (l) => `        <p>${html(l)}</p>`)}
+        <p>${esc(t.ask.hint)} <a href="#ask">${esc(t.ask.hintLink)}</a>.</p>
       </div>
     </section>
 
@@ -307,6 +316,13 @@ ${reqVariant('female')}
       </div>
     </section>
 
+    <section class="section ask no-print" id="ask" aria-labelledby="ask-h">
+      <div class="eyebrow"><h2 id="ask-h">${esc(t.ask.title)}</h2></div>
+      <p>${esc(t.ask.text)}</p>
+      <p><a class="ask__btn ask__btn--main" href="${waLink}" target="_blank" rel="noopener">${esc(t.ask.button)}</a></p>
+      <p>${esc(t.ask.printNote)}</p>
+      <p><a class="ask__btn" href="${PDF}">${esc(t.ask.print)}</a></p>
+    </section>
 
 ${related({ here: 'pray' })}
   </div>
