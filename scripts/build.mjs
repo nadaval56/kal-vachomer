@@ -15,7 +15,7 @@ const study = read('data/study.json');
 const legal = read('data/legal.json');
 const pages = read('data/pages.json');
 /* עמודי התוכן, בסדר שבו הם מופיעים בניווט. המפתח הוא גם ה-here של העמוד. */
-const ARTICLES = ['faq', 'benIshChai', 'leshonChachamim', 'bneiYissaschar'];
+const ARTICLES = ['faq', 'elNa', 'benIshChai', 'leshonChachamim', 'bneiYissaschar'];
 const commentary = (() => { try { return read('data/commentary.json'); } catch { return { refs: {} }; } })();
 
 /* חתימת תוכן על הנכסים. בלעדיה דפדפן שכבר ביקר באתר מקבל CSS ישן
@@ -375,8 +375,8 @@ function renderStudy() {
         <span class="part__n" aria-hidden="true">${esc(n)}</span>
         <span class="part__head">
           <span class="part__title">${CHEV}${esc(title)}</span>
-          <span class="part__lead">${esc(lead)}</span>
-        </span>
+${lead ? `          <span class="part__lead">${esc(lead)}</span>
+` : ''}        </span>
       </summary>
       <div class="part__body">
 ${body}
@@ -443,7 +443,7 @@ ${join(idea.list, (x, i) => `              <li${i < 3 ? ' class="is-paired"' : '
     quote(demo.core, demo.source)
   ].join('\n') });
 
-  /* ── ד ── ההשמטה. פירוק הלימודים ירד בינתיים (breakdown.hidden). */
+  /* ── ד ── פירוק הלימודים ירד בינתיים (breakdown.hidden). */
   const om = s.omission;
   const partD = part({ n: om.n, title: om.title, lead: om.lead, body: [
     prose(om.explain.slice(0, 2)),
@@ -478,7 +478,7 @@ ${foot({ base: '../', here: 'study' })}
 
   const site = new URL('', texts.meta.siteUrl).href;
   const url = new URL('study/', texts.meta.siteUrl).href;
-  const desc = 'שתי ההנחיות של מרן הבן איש חי, הרעיון שמאחורי הסדר לפי הבני יששכר בשם המגיד ממעזריטש, הגילוי שבספר בן יהוידע, וההשמטה.';
+  const desc = 'מי לומד ומתי, למה דווקא קל וחומר לפי הבני יששכר בשם המגיד ממעזריטש, מה המקור של הבן איש חי, ולמה הקל וחומר של מרים לא נכלל.';
   return page({
     title: `${s.meta.searchTitle} - ${texts.meta.titlePlain}`,
     desc,
@@ -607,7 +607,7 @@ ${foot({ base, here: key })}
   const url = new URL(d.slug, texts.meta.siteUrl).href;
   const title = `${d.searchTitle || d.title} - ${texts.meta.titlePlain}`;
   return page({
-    title, desc: d.desc, base, path: d.slug, bodyClass: 'article', body,
+    title, desc: d.desc, share: d.share, base, path: d.slug, bodyClass: 'article', body,
     jsonld: {
       '@context': 'https://schema.org',
       '@graph': [
