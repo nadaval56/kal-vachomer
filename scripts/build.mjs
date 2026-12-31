@@ -15,7 +15,7 @@ const study = read('data/study.json');
 const legal = read('data/legal.json');
 const pages = read('data/pages.json');
 /* עמודי התוכן, בסדר שבו הם מופיעים בניווט. המפתח הוא גם ה-here של העמוד. */
-const ARTICLES = ['faq', 'benIshChai', 'leshonChachamim', 'bneiYissaschar'];
+const ARTICLES = ['faq', 'elNa', 'benIshChai', 'leshonChachamim', 'bneiYissaschar'];
 const commentary = (() => { try { return read('data/commentary.json'); } catch { return { refs: {} }; } })();
 
 /* חתימת תוכן על הנכסים. בלעדיה דפדפן שכבר ביקר באתר מקבל CSS ישן
@@ -29,6 +29,9 @@ const stamp = (rel) => {
 const CSS = stamp('assets/style.css');
 const OG = new URL(stamp('assets/og.png'), texts.meta.siteUrl).href;
 const JS = stamp('assets/app.js');
+const PDF = stamp('assets/kal-vachomer.pdf');
+/* נוצר פעם אחת ומצביע על siteUrl. אם הכתובת משתנה - ליצור מחדש (README). */
+const QR = readFileSync(resolve(ROOT, 'assets/qr.svg'), 'utf8').trim();
 const SISTER_JS = stamp('assets/sister.js');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -80,7 +83,9 @@ ${list.map(voiceBlock).join('\n')}
 };
 
 /* ── shell ─────────────────────────────────────────────────────── */
-function page({ title, desc, base = '', path = '', bodyClass = '', body, jsonld }) {
+function page({ title, desc, base = '', path = '', bodyClass = '', body, jsonld, share }) {
+  /* מה שרואים בגוגל ומה שרואים בוואטסאפ יכולים להיות שונים */
+  const og = share || { title, desc };
   const canonical = new URL(path, texts.meta.siteUrl).href;
   return `<!doctype html>
 <html lang="he" dir="rtl">
@@ -95,8 +100,8 @@ function page({ title, desc, base = '', path = '', bodyClass = '', body, jsonld 
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="${canonical}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
+<meta property="og:title" content="${esc(og.title)}">
+<meta property="og:description" content="${esc(og.desc)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:locale" content="he_IL">
 <meta property="og:image" content="${OG}">
@@ -226,6 +231,10 @@ function topbar({ base = '', here }) {
 /* ══ עמוד "להתפלל" ═════════════════════════════════════════════ */
 function renderPray() {
   const t = texts;
+  /* קישור רגיל: עד שלוחצים אין שום פנייה לוואטסאפ, ושם החולה אינו נכנס אליו.
+     הכתובת קודמת לשורת השם, כדי שהסמן יעמוד בסוף ההודעה. */
+  const [ask, what, name] = t.ask.message.split('\n');
+  const waLink = `https://wa.me/?text=${encodeURIComponent([ask, what, t.meta.siteUrl, '', name].join('\n'))}`;
 
   const passages = join(t.passages, (p) => `
       <article class="passage" id="p-${esc(p.id)}">
@@ -253,12 +262,14 @@ ${topbar({ here: 'pray' })}
   <div class="wrap">
 
     <section class="hero">
+      <div class="print-qr" aria-hidden="true">${QR}<span>${esc(t.ask.scan)}</span></div>
       <p class="hero__kicker">${esc(t.meta.source)}</p>
       <h1>${esc(t.meta.title)}</h1>
       <p class="hero__sub">${esc(t.meta.subtitle)}</p>
       <div class="hero__rule"></div>
       <div class="lede">
 ${join(t.intro.lines, (l) => `        <p>${html(l)}</p>`)}
+        <p>${esc(t.ask.hint)} <a href="#ask">${esc(t.ask.hintLink)}</a>.</p>
       </div>
     </section>
 
@@ -305,6 +316,13 @@ ${reqVariant('female')}
       </div>
     </section>
 
+    <section class="section ask no-print" id="ask" aria-labelledby="ask-h">
+      <div class="eyebrow"><h2 id="ask-h">${esc(t.ask.title)}</h2></div>
+      <p>${esc(t.ask.text)}</p>
+      <p><a class="ask__btn ask__btn--main" href="${waLink}" target="_blank" rel="noopener">${esc(t.ask.button)}</a></p>
+      <p>${esc(t.ask.printNote)}</p>
+      <p><a class="ask__btn" href="${PDF}">${esc(t.ask.print)}</a></p>
+    </section>
 
 ${related({ here: 'pray' })}
   </div>
@@ -314,8 +332,9 @@ ${foot({ here: 'pray' })}
 
   const site = new URL('', texts.meta.siteUrl).href;
   return page({
-    title: texts.meta.share.title,
-    desc: texts.meta.share.desc,
+    title: texts.meta.search.title,
+    desc: texts.meta.search.desc,
+    share: texts.meta.share,
     bodyClass: 'pray',
     body,
     jsonld: {
@@ -356,8 +375,8 @@ function renderStudy() {
         <span class="part__n" aria-hidden="true">${esc(n)}</span>
         <span class="part__head">
           <span class="part__title">${CHEV}${esc(title)}</span>
-          <span class="part__lead">${esc(lead)}</span>
-        </span>
+${lead ? `          <span class="part__lead">${esc(lead)}</span>
+` : ''}        </span>
       </summary>
       <div class="part__body">
 ${body}
@@ -424,7 +443,7 @@ ${join(idea.list, (x, i) => `              <li${i < 3 ? ' class="is-paired"' : '
     quote(demo.core, demo.source)
   ].join('\n') });
 
-  /* ── ד ── ההשמטה. פירוק הלימודים ירד בינתיים (breakdown.hidden). */
+  /* ── ד ── פירוק הלימודים ירד בינתיים (breakdown.hidden). */
   const om = s.omission;
   const partD = part({ n: om.n, title: om.title, lead: om.lead, body: [
     prose(om.explain.slice(0, 2)),
@@ -459,9 +478,9 @@ ${foot({ base: '../', here: 'study' })}
 
   const site = new URL('', texts.meta.siteUrl).href;
   const url = new URL('study/', texts.meta.siteUrl).href;
-  const desc = 'שתי ההנחיות של מרן הבן איש חי, הרעיון שמאחורי הסדר לפי הבני יששכר בשם המגיד ממעזריטש, הגילוי שבספר בן יהוידע, וההשמטה.';
+  const desc = 'מי לומד ומתי, למה דווקא קל וחומר לפי הבני יששכר בשם המגיד ממעזריטש, מה המקור של הבן איש חי, ולמה הקל וחומר של מרים לא נכלל.';
   return page({
-    title: `העמקה - ${texts.meta.titlePlain}`,
+    title: `${s.meta.searchTitle} - ${texts.meta.titlePlain}`,
     desc,
     base: '../',
     path: 'study/',
@@ -472,7 +491,7 @@ ${foot({ base: '../', here: 'study' })}
       '@type': 'WebPage',
       '@id': url,
       url,
-      name: `העמקה - ${texts.meta.titlePlain}`,
+      name: `${s.meta.searchTitle} - ${texts.meta.titlePlain}`,
       description: desc,
       inLanguage: 'he',
       isPartOf: { '@id': `${site}#website` }
@@ -555,18 +574,12 @@ const sourceList = (list) => (list && list.length) ? `        <ul class="srcs">
 ${join(list, ([label, url]) => `          <li><a href="${esc(url)}" rel="noopener">${esc(label)}</a></li>`)}
         </ul>` : '';
 
-/* עוד עמודים - בתחתית העמוד הראשי, עמוד ההעמקה וכל עמוד תוכן.
-   רשת קישורים פנימיים היא מה שמראה למנוע חיפוש שהעמודים שייכים יחד. */
+/* המשך קריאה: משפט או שניים בסוף העמוד, שונים בכל עמוד (data/pages.json, more).
+   הרשימה המלאה של העמודים נמצאת ממילא בתחתית. {נתיב|טקסט} הופך לקישור,
+   והנתיב יחסי לשורש האתר; נתיב ריק הוא העמוד הראשי. */
 function related({ base = '', here }) {
-  const all = [['study/', 'העמקה', 'מה עומד מאחורי סדר הלימוד'],
-    ...ARTICLES.map((k) => [pages[k].slug, pages[k].nav, pages[k].subtitle.split('.')[0]])]
-    .filter(([href]) => href !== (here === 'study' ? 'study/' : pages[here]?.slug));
-  return `    <section class="section no-print" aria-labelledby="rel-h">
-      <div class="eyebrow"><h2 id="rel-h">עוד באתר</h2></div>
-      <div class="rel">
-${join(all, ([href, label, sub]) => `        <a class="rel__a" href="${base}${esc(href)}"><span class="rel__t">${esc(label)}</span><span class="rel__s">${esc(sub)}</span></a>`)}
-      </div>
-    </section>`;
+  const text = esc(pages.more[here]).replace(/\{([^|}]*)\|([^}]+)\}/g, (_, href, label) => `<a href="${base}${href}">${label}</a>`);
+  return `    <p class="more-read no-print">${text}</p>`;
 }
 
 function articleShell({ key, d, inner, jsonld }) {
@@ -592,9 +605,9 @@ ${foot({ base, here: key })}
 </main>`;
   const site = new URL('', texts.meta.siteUrl).href;
   const url = new URL(d.slug, texts.meta.siteUrl).href;
-  const title = `${d.title} - ${texts.meta.titlePlain}`;
+  const title = `${d.searchTitle || d.title} - ${texts.meta.titlePlain}`;
   return page({
-    title, desc: d.desc, base, path: d.slug, bodyClass: 'article', body,
+    title, desc: d.desc, share: d.share, base, path: d.slug, bodyClass: 'article', body,
     jsonld: {
       '@context': 'https://schema.org',
       '@graph': [

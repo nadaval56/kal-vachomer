@@ -534,13 +534,18 @@ body.article{--wrap-extra:2rem}
   font-family:var(--font-ui);font-size:.82rem;line-height:1.8;color:var(--ink-3)}
 .qa__src span{font-weight:600}
 
-.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.6rem}
-.rel__a{display:grid;gap:.2rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:12px;
-  background:var(--surface);color:var(--ink)}
-.rel__a:hover{border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
-.rel__t{font-family:var(--font-ui);font-weight:600;font-size:.95rem;color:var(--accent)}
-.rel__s{font-family:var(--font-ui);font-size:.82rem;line-height:1.6;color:var(--ink-3)}
-@media print{.rel,.bridges,.qa__src{display:none}}
+.lede a{color:var(--accent);text-decoration:underline;text-underline-offset:.25em}
+.ask p{max-width:var(--measure);color:var(--ink-2);line-height:1.85}
+.ask p+p{margin-top:.9rem}
+.ask__btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:.55rem 1.3rem;
+  border:1px solid var(--line-3);border-radius:10px;font-family:var(--font-ui);font-weight:600;font-size:.98rem;color:var(--accent)}
+.ask__btn:hover{background:var(--surface-2)}
+.ask__btn--main{background:var(--accent-wash);border-color:var(--accent)}
+.print-qr{display:none}
+
+.more-read{margin-top:3rem;max-width:var(--measure);color:var(--ink-2);line-height:1.85}
+.more-read a{color:var(--accent);text-decoration:underline;text-underline-offset:.25em}
+@media print{.more-read,.bridges,.qa__src{display:none}}
 
 /* ══ מסך רחב ══════════════════════════════════════════════════════
    עד כאן האתר הוא עמודה אחת, וזה בדיוק מה שנכון בטלפון. במסך רחב
@@ -565,7 +570,11 @@ body.article{--wrap-extra:2rem}
   .topbar,.foot__nav,.bridge,.namebox__hint,.no-print,.tools,.skip,
   .expand,.more,.part__lead{display:none!important}
   .wrap{max-width:100%;padding:0}
-  .hero{padding-block:0 6pt}
+  .hero{padding-block:0 6pt;position:relative}
+  .print-qr{display:block;position:absolute;inset-inline-end:0;top:-3mm;z-index:1;width:25mm;text-align:center}
+  .print-qr svg{display:block;width:25mm;height:25mm}
+  .print-qr span{display:block;margin-top:-2.5mm;font-family:var(--font-ui);font-size:6.6pt;line-height:1.2}
+  .print-qr~.hero__rule{margin-top:22pt}
   .hero__kicker{font-size:7pt;letter-spacing:.1em;margin-bottom:4pt;color:#000}
   .hero h1{font-size:15.5pt;line-height:1.18}
   .hero__sub{font-size:7.6pt;margin-top:2pt;color:#333}
