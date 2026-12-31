@@ -534,13 +534,9 @@ body.article{--wrap-extra:2rem}
   font-family:var(--font-ui);font-size:.82rem;line-height:1.8;color:var(--ink-3)}
 .qa__src span{font-weight:600}
 
-.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.6rem}
-.rel__a{display:grid;gap:.2rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:12px;
-  background:var(--surface);color:var(--ink)}
-.rel__a:hover{border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
-.rel__t{font-family:var(--font-ui);font-weight:600;font-size:.95rem;color:var(--accent)}
-.rel__s{font-family:var(--font-ui);font-size:.82rem;line-height:1.6;color:var(--ink-3)}
-@media print{.rel,.bridges,.qa__src{display:none}}
+.more-read{margin-top:3rem;max-width:var(--measure);color:var(--ink-2);line-height:1.85}
+.more-read a{color:var(--accent);text-decoration:underline;text-underline-offset:.25em}
+@media print{.more-read,.bridges,.qa__src{display:none}}
 
 /* ══ מסך רחב ══════════════════════════════════════════════════════
    עד כאן האתר הוא עמודה אחת, וזה בדיוק מה שנכון בטלפון. במסך רחב

@@ -80,7 +80,9 @@ ${list.map(voiceBlock).join('\n')}
 };
 
 /* ── shell ─────────────────────────────────────────────────────── */
-function page({ title, desc, base = '', path = '', bodyClass = '', body, jsonld }) {
+function page({ title, desc, base = '', path = '', bodyClass = '', body, jsonld, share }) {
+  /* מה שרואים בגוגל ומה שרואים בוואטסאפ יכולים להיות שונים */
+  const og = share || { title, desc };
   const canonical = new URL(path, texts.meta.siteUrl).href;
   return `<!doctype html>
 <html lang="he" dir="rtl">
@@ -95,8 +97,8 @@ function page({ title, desc, base = '', path = '', bodyClass = '', body, jsonld 
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="${canonical}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
+<meta property="og:title" content="${esc(og.title)}">
+<meta property="og:description" content="${esc(og.desc)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:locale" content="he_IL">
 <meta property="og:image" content="${OG}">
@@ -314,8 +316,9 @@ ${foot({ here: 'pray' })}
 
   const site = new URL('', texts.meta.siteUrl).href;
   return page({
-    title: texts.meta.share.title,
-    desc: texts.meta.share.desc,
+    title: texts.meta.search.title,
+    desc: texts.meta.search.desc,
+    share: texts.meta.share,
     bodyClass: 'pray',
     body,
     jsonld: {
@@ -461,7 +464,7 @@ ${foot({ base: '../', here: 'study' })}
   const url = new URL('study/', texts.meta.siteUrl).href;
   const desc = 'שתי ההנחיות של מרן הבן איש חי, הרעיון שמאחורי הסדר לפי הבני יששכר בשם המגיד ממעזריטש, הגילוי שבספר בן יהוידע, וההשמטה.';
   return page({
-    title: `העמקה - ${texts.meta.titlePlain}`,
+    title: `${s.meta.searchTitle} - ${texts.meta.titlePlain}`,
     desc,
     base: '../',
     path: 'study/',
@@ -472,7 +475,7 @@ ${foot({ base: '../', here: 'study' })}
       '@type': 'WebPage',
       '@id': url,
       url,
-      name: `העמקה - ${texts.meta.titlePlain}`,
+      name: `${s.meta.searchTitle} - ${texts.meta.titlePlain}`,
       description: desc,
       inLanguage: 'he',
       isPartOf: { '@id': `${site}#website` }
@@ -555,18 +558,12 @@ const sourceList = (list) => (list && list.length) ? `        <ul class="srcs">
 ${join(list, ([label, url]) => `          <li><a href="${esc(url)}" rel="noopener">${esc(label)}</a></li>`)}
         </ul>` : '';
 
-/* עוד עמודים - בתחתית העמוד הראשי, עמוד ההעמקה וכל עמוד תוכן.
-   רשת קישורים פנימיים היא מה שמראה למנוע חיפוש שהעמודים שייכים יחד. */
+/* המשך קריאה: משפט או שניים בסוף העמוד, שונים בכל עמוד (data/pages.json, more).
+   הרשימה המלאה של העמודים נמצאת ממילא בתחתית. {נתיב|טקסט} הופך לקישור,
+   והנתיב יחסי לשורש האתר; נתיב ריק הוא העמוד הראשי. */
 function related({ base = '', here }) {
-  const all = [['study/', 'העמקה', 'מה עומד מאחורי סדר הלימוד'],
-    ...ARTICLES.map((k) => [pages[k].slug, pages[k].nav, pages[k].subtitle.split('.')[0]])]
-    .filter(([href]) => href !== (here === 'study' ? 'study/' : pages[here]?.slug));
-  return `    <section class="section no-print" aria-labelledby="rel-h">
-      <div class="eyebrow"><h2 id="rel-h">עוד באתר</h2></div>
-      <div class="rel">
-${join(all, ([href, label, sub]) => `        <a class="rel__a" href="${base}${esc(href)}"><span class="rel__t">${esc(label)}</span><span class="rel__s">${esc(sub)}</span></a>`)}
-      </div>
-    </section>`;
+  const text = esc(pages.more[here]).replace(/\{([^|}]*)\|([^}]+)\}/g, (_, href, label) => `<a href="${base}${href}">${label}</a>`);
+  return `    <p class="more-read no-print">${text}</p>`;
 }
 
 function articleShell({ key, d, inner, jsonld }) {
@@ -592,7 +589,7 @@ ${foot({ base, here: key })}
 </main>`;
   const site = new URL('', texts.meta.siteUrl).href;
   const url = new URL(d.slug, texts.meta.siteUrl).href;
-  const title = `${d.title} - ${texts.meta.titlePlain}`;
+  const title = `${d.searchTitle || d.title} - ${texts.meta.titlePlain}`;
   return page({
     title, desc: d.desc, base, path: d.slug, bodyClass: 'article', body,
     jsonld: {
